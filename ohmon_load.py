@@ -13,6 +13,8 @@ for l in open(os.path.join(wd,'ohmon.txt'),encoding='utf-8').read().split():
     E[b]['rows'].append([grp,int(c),d,a,g])
 bt=[float(x) for x in open(os.path.join(wd,'ohmon_b2133.txt')).read().strip().split(',')]
 E['2133']['bt']=bt  # budget total bulanan, Rp juta
+H=json.load(open(os.path.join(wd,'ohmon_ha.json')))  # Ha ESTATE_COST per bulan (HA_ACTUAL, HA_BUDGET; MAX per afd, jumlah afd; PMY tanpa afd B)
+for b in E: E[b]['ha']=H[b]['ha'];E[b]['hab']=H[b]['hab']
 n=len(E['2131']['rows'][0][3])
 for b,e in E.items():
     ta=[sum(r[3][i] for r in e['rows'])/1e3 for i in range(n)]
