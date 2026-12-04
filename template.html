@@ -393,6 +393,12 @@ tr.sub td:first-child{padding-left:20px}
 <div class="cxtool"><button type="button" id="ohOpen">Buka semua</button><button type="button" id="ohClose">Tutup semua</button><span class="cxk">Dua tingkat: kelompok (Level 3) › akun (COA). Klik baris kelompok untuk membuka akunnya.</span></div>
 <div class="tw vs"><table id="ohT"></table></div>
 <p class="note" id="ohNote"></p></section>
+<section id="omSec"><h2>Detail bulanan Overhead: Pemayung dan Plasma Danobangko</h2>
+<div class="bar" style="padding:0 0 8px"><span class="lbl">Estate</span><div class="seg" id="omSeg"></div></div>
+<div class="cxtool"><button type="button" id="omOpen">Buka semua</button><button type="button" id="omClose">Tutup semua</button><span class="cxk" id="omK"></span></div>
+<div class="tw vs"><table id="omT"></table></div>
+<h3 class="sh" id="omH3"></h3><div id="omN"></div><p class="note" id="omSrc"></p></section>
+
 <section><h2>Aktual vs budget per kelompok (Rp juta)</h2><div class="ohg"><div><div class="chartbox" id="ohC"></div>
 <div class="leg"><span><i class="sw" style="background:var(--s1)"></i>Aktual</span><span><i class="sw" style="background:var(--ref)"></i>Budget</span></div></div>
 <div class="ohp"><h3 class="sh" style="margin-top:0">Komposisi 5 kelompok terbesar</h3><div class="ohpp"><div><div class="ohpt">Aktual</div><div id="ohP1"></div></div><div><div class="ohpt">Budget</div><div id="ohP2"></div></div></div><div id="ohPL"></div></div></div></section>
@@ -2041,4 +2047,32 @@ function render(){
  document.getElementById("ohSrc").textContent="Sumber: Snowflake, PRS_COST.OPEX_BIAYA_UMUM (aktual TM) dan INT_COST.INT_COST_BUDGET (budget TM, GROUP_LVL OVERHEAD SITE), Januari–Oktober 2026; Ha TM Oktober dari ESTATE_COST (HA_ACTUAL, HA_BUDGET). Total cocok dengan Biaya Umum ESTATE_COST per estate. Pengelompokan akun mengikuti pemetaan COA file OPEX."}
 render();
 })();
+</script>
+
+<script>
+(function(){const X=__OM__;if(!X.n)return;const $=id=>document.getElementById(id),nf=(v,d=1)=>v==null||!isFinite(v)?"–":v.toLocaleString("id-ID",{minimumFractionDigits:d,maximumFractionDigits:d}),esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const MN=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"],n=X.n,ks=Object.keys(X.es);let ba=ks[0],open={};
+const sm=a=>a.reduce((x,y)=>x+y,0),jt=v=>v/1e3,cls=v=>v>0?"bad":v<0?"good":"";
+function draw(){const e=X.es[ba],hasB=e.rows.some(r=>sm(r[4])!==0),G={};
+e.rows.forEach(r=>{(G[r[0]]=G[r[0]]||[]).push(r)});
+const gs=Object.keys(G).map(g=>({g,rows:G[g].sort((a,b)=>sm(b[3])-sm(a[3])),a:G[g].reduce((s,r)=>s.map((x,i)=>x+r[3][i]),Array(n).fill(0)),b:G[g].reduce((s,r)=>s.map((x,i)=>x+r[4][i]),Array(n).fill(0))})).sort((x,y)=>sm(y.a)-sm(x.a));
+const ta=Array(n).fill(0).map((_,i)=>sm(e.rows.map(r=>r[3][i]))),tb=hasB?Array(n).fill(0).map((_,i)=>sm(e.rows.map(r=>r[4][i]))):e.bt.map(x=>x*1e3);
+const cell=v=>`<td class="n">${v==null||Math.abs(v)<.5?"–":nf(jt(v))}</td>`;
+let h="<thead><tr><th style='text-align:left'>Kelompok › akun (Rp juta)</th>"+MN.slice(0,n).map(m=>"<th>"+m+"</th>").join("")+"<th>YTD</th>"+(hasB?"<th>Budget YTD</th><th>Selisih</th>":"")+"</tr></thead><tbody>";
+h+=`<tr class="tot"><td class="tx"><b>Total aktual</b></td>${ta.map(cell).join("")}<td class="n"><b>${nf(jt(sm(ta)))}</b></td>${hasB?`<td class="n">${nf(jt(sm(tb)))}</td><td class="n ${cls(sm(ta)-sm(tb))}">${nf(jt(sm(ta)-sm(tb)))}</td>`:""}</tr>`;
+h+=`<tr><td class="tx"><b>Total budget</b>${hasB?"":" <span style='font-weight:400;color:var(--mut)'>(hanya total, tidak ada budget per akun)</span>"}</td>${tb.map(cell).join("")}<td class="n"><b>${nf(jt(sm(tb)))}</b></td>${hasB?"<td></td><td></td>":""}</tr>`;
+h+=`<tr><td class="tx"><b>Selisih (aktual − budget)</b></td>${ta.map((v,i)=>`<td class="n ${cls(v-tb[i])}">${nf(jt(v-tb[i]))}</td>`).join("")}<td class="n ${cls(sm(ta)-sm(tb))}"><b>${nf(jt(sm(ta)-sm(tb)))}</b></td>${hasB?"<td></td><td></td>":""}</tr>`;
+gs.forEach(o=>{const k=ba+o.g,op=open[k];h+=`<tr class="l1" data-k="${esc(k)}"><td class="tx"><span class="tg">${op?"▾":"▸"}</span>${esc(o.g)} <span style="font-weight:400;color:var(--mut)">(${o.rows.length} akun)</span></td>${o.a.map(cell).join("")}<td class="n"><b>${nf(jt(sm(o.a)))}</b></td>${hasB?`<td class="n">${nf(jt(sm(o.b)))}</td><td class="n ${cls(sm(o.a)-sm(o.b))}">${nf(jt(sm(o.a)-sm(o.b)))}</td>`:""}</tr>`;
+if(op)o.rows.forEach(r=>{h+=`<tr><td class="tx" style="padding-left:28px">${r[1]} · ${esc(r[2].replace(/^EGE - /,""))}</td>${r[3].map(cell).join("")}<td class="n">${nf(jt(sm(r[3])))}</td>${hasB?`<td class="n">${nf(jt(sm(r[4])))}</td><td class="n ${cls(sm(r[3])-sm(r[4]))}">${nf(jt(sm(r[3])-sm(r[4])))}</td>`:""}</tr>`})});
+$("omT").innerHTML=h+"</tbody>";
+$("omK").textContent="Jan–"+MN[n-1]+" 2026, TM saja, Rp juta. Merah = di atas budget, hijau = di bawah. Klik kelompok untuk membuka akunnya.";
+const out=[];e.rows.forEach(r=>{const s=r[3].slice().sort((a,b)=>a-b),med=(s[(n-1)>>1]+s[n>>1])/2;r[3].forEach((v,i)=>{const d=v-med;if(Math.abs(d)>=15000)out.push({r,i,v,d})})});
+out.sort((a,b)=>Math.abs(b.d)-Math.abs(a.d));
+$("omH3").textContent="Lonjakan dan koreksi yang perlu dijelaskan (menyimpang ≥ Rp 15 juta dari median akun itu)";
+$("omN").innerHTML=out.length?"<ul class='m'>"+out.slice(0,8).map(o=>`<li><b>${MN[o.i]}</b> · ${o.r[1]} ${esc(o.r[2].replace(/^EGE - /,""))} (${esc(o.r[0])}): Rp ${nf(jt(o.v))} jt, ${o.d>0?"+":"−"}${nf(Math.abs(jt(o.d)))} jt dari biasanya${hasB&&o.r[4][o.i]?"; budget "+nf(jt(o.r[4][o.i]))+" jt":""}</li>`).join("")+"</ul>":"<p class='note'>Tidak ada lonjakan besar.</p>";
+$("omSrc").textContent="Sumber: aktual PRS_COST.OPEX_BIAYA_UMUM (TM), tanpa COA depresiasi (52010119%), sewa AMP (5201010598) dan 5201012001; total bulanan sama dengan ESTATE_COST BIAYA UMUM per BA. "+(hasB?"Budget per akun: INT_COST_BUDGET (OVERHEAD SITE, TM). ":"Budget BA 2133 hanya total bulanan dari ESTATE_COST (tidak ada per akun; Feb Rp 264,1 jt vs Rp 62,6 jt di bulan lain). ")+"Akun bisa negatif karena koreksi atau pembalikan alokasi."}
+function seg(){$("omSeg").innerHTML=ks.map(k=>`<button type="button" aria-pressed="${k===ba}" data-b="${k}">${esc(X.es[k].n)}</button>`).join("");$("omSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{ba=b.dataset.b;seg();draw()})}
+$("omT").addEventListener("click",ev=>{const t=ev.target.closest("tr.l1");if(!t)return;open[t.dataset.k]=!open[t.dataset.k];draw()});
+$("omOpen").onclick=()=>{X.es[ba].rows.forEach(r=>open[ba+r[0]]=true);draw()};$("omClose").onclick=()=>{open={};draw()};
+seg();draw()})();
 </script>
