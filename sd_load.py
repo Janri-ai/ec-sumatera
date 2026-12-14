@@ -13,7 +13,7 @@ M = ['dJAN','dFEB','dMAR','dAPR','dMEI','dJUN','dJUL','dAGS','dSEP','dOKT','dNOV
 out = {'m': n, 'ba': {}}
 for ba in ['2121', '2124', '2131']:
     act = sum(sum(v['ton'][:n]) for k, v in corr.items() if k.startswith(ba) and keep(ba, k[4:]))
-    q4 = sum(sum(x.values()) for k, x in bb.items() if k.startswith(ba) and keep(ba, k[4:]))
+    q4 = sum(v for k, x in bb.items() if k.startswith(ba) and keep(ba, k[4:]) for m, v in x.items() if int(m) > n)   # hanya bulan setelah bulan laporan (r_bbcout bisa memuat bulan yang sudah aktual)
     tg = sum(sum(r[m] for m in M) for r in bg if r['ba'] == ba and keep(ba, r['afd']))
     tgy = sum(sum(r[m] for m in M[:n]) for r in bg if r['ba'] == ba and keep(ba, r['afd']))
     ha = sum(h[3] for h in hs if h[0] == ba and h[2] == n and keep(ba, h[1]))
