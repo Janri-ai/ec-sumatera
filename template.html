@@ -142,6 +142,11 @@ tr.sub td:first-child{padding-left:20px}
 <div><h3 class="sh" style="margin-top:6px">Rp ribu/Ha TM, exclude Pupuk, Penyusutan dan Sewa AMP</h3><div class="chartbox" id="ocC4"></div></div></div>
 <div class="leg" id="ocL"></div></section>
 
+<section id="smOs"><h2>Struktur biaya: Act Nov 26, Est Des dan OL YTD 2026</h2>
+<p class="note">Act Nov 26 = biaya bulan November (ESTATE_COST). Est Des = estimasi biaya Desember. OL YTD 2026 = aktual Jan–Nov + Est Des. <b>Asumsi Des:</b> produksi Des = estimasi run-rate aktual 1–15 Des; Panen dan Transport = Rp/Kg Nov × ton Des; Perawatan = 85% biaya Perawatan Nov (Rp/Ha 15% lebih rendah, Ha TM tetap); Pemupukan = aktual + sisa kg sampai 100% rekomendasi setahun × tarif aktual Rp/kg; Infra = 80% × budget Infra Des; Umum (di luar Sewa AMP), Sewa AMP dan Penyusutan = rata-rata bulanan YTD Nov. <b>EC exclude pupuk</b> = total dikurangi Pemupukan. <b>EC exclude pupuk, penyusutan, Sewa AMP</b> = total dikurangi ketiganya. Rp/Kg = biaya ÷ ton produksi periode yang sama (Nov, Des, OL setahun).</p>
+<div class="bar"><span class="lbl">Estate</span><div class="seg" id="osSc"></div></div>
+<div class="tw"><table id="osT"></table></div></section>
+
 <section id="smOp"><h2>Estate Cost Rp/Kg YTD Des: produksi OL dengan skenario Pemupukan 90% dan 100%</h2>
 <p class="note">Produksi Des = OL YTD Des (sama dengan di atas). Pupuk Des dihitung supaya total pupuk setahun mencapai 90% atau 100% dari rekomendasi (kg Pemupukan TM setahun): pupuk = aktual + (persentase × rekomendasi setahun − kg aktual Jan–Nov) × tarif aktual Rp/kg.  Komponen lain = aktual YTD Nov × 12/11. Kolom OL (pupuk = budget Des) adalah pembanding. Karena Pemupukan dikeluarkan dari EC exclude, skenario pupuk hanya mengubah all cost. Detail per komponen dan Rp/Ha ada di tab Analisa (simulator YTD Des).</p>
 <div class="tw"><table id="opT1"></table></div>
@@ -1549,6 +1554,22 @@ $("sdPc").oninput=e=>{const v=parseFloat(e.target.value);if(isFinite(v)&&v>=50&&
 $("sdP").oninput=e=>{const v=parseFloat(e.target.value);if(isFinite(v)&&v>=0&&v<=130){st.p3=v;render()}};
 render();
 })();</script>
+<script>(function(){const X=__OLST__;if(!X.m)return;const $=id=>document.getElementById(id),nf=v=>v==null||!isFinite(v)?"–":Math.round(v).toLocaleString("id-ID");
+const NM={ALL:"Region Sumatera","2121":"Sekernan","2124":"Brahma Sawit","2131":"Pemayung"};let sel="ALL";
+function get(k){const ks=k==="ALL"?Object.keys(X.es):[k];const z=(f)=>ks.reduce((s,b)=>s.map((x,i)=>x+f(X.es[b])[i]),f(X.es[ks[0]]).map(()=>0));return{ton:z(v=>v.ton),nov:z(v=>v.nov),dec:z(v=>v.dec),ol:z(v=>v.ol)}}
+function draw(){const g=get(sel),ton=g.ton,R=X.rows,sm=a=>a.reduce((x,y)=>x+y,0);
+$("osSc").innerHTML=Object.keys(NM).filter(k=>k==="ALL"||X.es[k]).map(k=>'<button aria-pressed="'+(k===sel)+'" data-k="'+k+'">'+NM[k]+'</button>').join("");
+$("osSc").querySelectorAll("button").forEach(b=>b.onclick=()=>{sel=b.dataset.k;draw()});
+const col=[g.nov,g.dec,g.ol],pk=(c,i)=>c[i];
+const row=(l,fn,cls)=>'<tr'+(cls?' class="'+cls+'"':"")+'><td>'+l+'</td>'+col.map(c=>'<td>'+nf(fn(c))+'</td>').join("")+col.map((c,j)=>'<td>'+nf(fn(c)/ton[j]*1000)+'</td>').join("")+'</tr>';
+let h='<thead><tr><th rowspan="2" style="text-align:left">Komponen</th><th colspan="3">Rp juta</th><th colspan="3">Rp/Kg</th></tr><tr><th>Act Nov 26</th><th>Est Des</th><th>OL YTD 2026</th><th>Act Nov 26</th><th>Est Des</th><th>OL YTD 2026</th></tr></thead><tbody>';
+R.forEach((r,i)=>{h+=row(r,c=>c[i])});
+h+=row("Total (all cost)",c=>sm(c),"tot");
+h+=row("EC exclude Pemupukan",c=>sm(c)-c[2],"tot");
+h+=row("EC exclude Pemupukan, Penyusutan dan Sewa AMP",c=>sm(c)-c[2]-c[5]-c[6],"tot");
+h+='<tr><td>Produksi (ton)</td>'+ton.map(t=>'<td>'+nf(t)+'</td>').join("")+'<td colspan="3"></td></tr></tbody>';
+$("osT").innerHTML=h}
+draw()})();</script>
 <script>(function(){
 const D=__SD__,S=__SUMM__,$=id=>document.getElementById(id);
 const BA=["2121","2124","2131"].filter(b=>D.ba&&D.ba[b]&&S[b]),NMX={"2121":"Sekernan","2124":"Brahma Sawit","2131":"Pemayung"};

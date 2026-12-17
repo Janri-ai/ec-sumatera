@@ -20,3 +20,4 @@ Baca PLAYBOOK.md dulu: sumber data tiap tab, aturan validasi, dan jebakan data (
 - Folder kerja per periode (w10 = Oktober, w11 = November). Loader sekarang menerima folder kerja sebagai argumen dan tidak lagi berisi angka tertanam (ce_load, gaji_load, rawat_load, rawout_load, rawnorm_load, oj_load, hcns_load, overhead_load).
 
 - Catatan Nov 2026: sd_load.py hanya menjumlah outlook BBC bulan > bulan laporan (sebelumnya Okt ikut menjumlah bulan yang sudah aktual: OL YTD Des di v230 terlalu tinggi ±5,9 rb ton SEK). ec_mon.txt: biaya dari r_sumcost, ton aktual dari r_mon, ton budget dari r_bgtblok (bukan r_mon). Baris CE baru 'New TPH - Transports'. COA 5201011604 (2124) belum dipetakan di coa_map.json.
+- Struktur biaya Act Nov / Est Des / OL YTD (tab Summary): python3 ol_struct.py w11 -> r_olst.json -> token __OLST__ (asumsi Des di docstring ol_struct.py).
