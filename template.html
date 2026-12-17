@@ -143,7 +143,7 @@ tr.sub td:first-child{padding-left:20px}
 <div class="leg" id="ocL"></div></section>
 
 <section id="smOs"><h2>Struktur biaya: Act Nov 26, Est Des dan OL YTD 2026</h2>
-<p class="note">Act Nov 26 = biaya bulan November (ESTATE_COST). Est Des = estimasi biaya Desember. OL YTD 2026 = aktual Jan–Nov + Est Des. <b>Asumsi Des:</b> produksi Des = estimasi run-rate aktual 1–15 Des; Panen dan Transport = Rp/Kg Nov × ton Des; Perawatan = 85% biaya Perawatan Nov (Rp/Ha 15% lebih rendah, Ha TM tetap); Pemupukan = aktual + sisa kg sampai 100% rekomendasi setahun × tarif aktual Rp/kg; Infra = 80% × budget Infra Des; Umum (di luar Sewa AMP), Sewa AMP dan Penyusutan = rata-rata bulanan YTD Nov. <b>EC exclude pupuk</b> = total dikurangi Pemupukan. <b>EC exclude pupuk, penyusutan, Sewa AMP</b> = total dikurangi ketiganya. Rp/Kg = biaya ÷ ton produksi periode yang sama (Nov, Des, OL setahun).</p>
+<p class="note">Act Nov 26 = biaya bulan November (ESTATE_COST). Est Des = estimasi biaya Desember. OL YTD 2026 = aktual Jan–Nov + Est Des. <b>Asumsi Des:</b> produksi Des = estimasi run-rate aktual 1–15 Des; Panen dan Transport = Rp/Kg Nov × ton Des; Perawatan = 85% biaya Perawatan Nov (Rp/Ha 15% lebih rendah, Ha TM tetap); Pemupukan = aktual + sisa kg sampai 100% rekomendasi setahun × tarif aktual Rp/kg; Infra = 80% × budget Infra Des; Umum (di luar Sewa AMP), Sewa AMP dan Penyusutan = rata-rata bulanan YTD Nov. <b>EC exclude pupuk</b> = total dikurangi Pemupukan. <b>EC exclude pupuk, penyusutan, Sewa AMP</b> = total dikurangi ketiganya. Struktur kolom: Amount (Rp juta), Rp/Ha (Rp ribu per Ha TM) dan Rp/Kg. Rp/Kg = biaya ÷ Ton Actual periode yang sama (Nov, Des, OL setahun); Rp/Ha = biaya ÷ Ha TM akhir November (Ha Des dianggap sama; OL setahun memakai Ha yang sama, sesuai tab Analisa). Ton Budget = target produksi per blok (file perencanaan): bulan Nov, bulan Des, dan setahun.</p>
 <div class="bar"><span class="lbl">Estate</span><div class="seg" id="osSc"></div></div>
 <div class="tw"><table id="osT"></table></div></section>
 
@@ -1556,20 +1556,23 @@ render();
 })();</script>
 <script>(function(){const X=__OLST__;if(!X.m)return;const $=id=>document.getElementById(id),nf=v=>v==null||!isFinite(v)?"–":Math.round(v).toLocaleString("id-ID");
 const NM={ALL:"Region Sumatera","2121":"Sekernan","2124":"Brahma Sawit","2131":"Pemayung"};let sel="ALL";
-function get(k){const ks=k==="ALL"?Object.keys(X.es):[k];const z=(f)=>ks.reduce((s,b)=>s.map((x,i)=>x+f(X.es[b])[i]),f(X.es[ks[0]]).map(()=>0));return{ton:z(v=>v.ton),nov:z(v=>v.nov),dec:z(v=>v.dec),ol:z(v=>v.ol)}}
+function get(k){const ks=k==="ALL"?Object.keys(X.es):[k],z=f=>ks.reduce((s,b)=>s.map((x,i)=>x+f(X.es[b])[i]),f(X.es[ks[0]]).map(()=>0));return{ton:z(v=>v.ton),tonb:z(v=>v.tonb),ha:ks.reduce((s,b)=>s+X.es[b].ha,0),nov:z(v=>v.nov),dec:z(v=>v.dec),ol:z(v=>v.ol)}}
 function draw(){const g=get(sel),ton=g.ton,R=X.rows,sm=a=>a.reduce((x,y)=>x+y,0);
 $("osSc").innerHTML=Object.keys(NM).filter(k=>k==="ALL"||X.es[k]).map(k=>'<button aria-pressed="'+(k===sel)+'" data-k="'+k+'">'+NM[k]+'</button>').join("");
 $("osSc").querySelectorAll("button").forEach(b=>b.onclick=()=>{sel=b.dataset.k;draw()});
-const col=[g.nov,g.dec,g.ol],pk=(c,i)=>c[i];
-const row=(l,fn,cls)=>'<tr'+(cls?' class="'+cls+'"':"")+'><td>'+l+'</td>'+col.map(c=>'<td>'+nf(fn(c))+'</td>').join("")+col.map((c,j)=>'<td>'+nf(fn(c)/ton[j]*1000)+'</td>').join("")+'</tr>';
-let h='<thead><tr><th rowspan="2" style="text-align:left">Komponen</th><th colspan="3">Rp juta</th><th colspan="3">Rp/Kg</th></tr><tr><th>Act Nov 26</th><th>Est Des</th><th>OL YTD 2026</th><th>Act Nov 26</th><th>Est Des</th><th>OL YTD 2026</th></tr></thead><tbody>';
+const col=[g.nov,g.dec,g.ol];
+const row=(l,fn,cls)=>'<tr'+(cls?' class="'+cls+'"':"")+'><td>'+l+'</td>'+col.map((c,j)=>'<td>'+nf(fn(c))+'</td><td>'+nf(fn(c)*1000/g.ha)+'</td><td>'+nf(fn(c)/ton[j]*1000)+'</td>').join("")+'</tr>';
+const sub=["Amount","Rp/Ha","Rp/Kg"],pr=["Act Nov 26","Est Des","OL YTD 2026"];
+let h='<thead><tr><th rowspan="2" style="text-align:left">Komponen</th>'+pr.map(p=>'<th colspan="3">'+p+'</th>').join("")+'</tr><tr>'+pr.map(()=>sub.map(x=>'<th>'+x+'</th>').join("")).join("")+'</tr></thead><tbody>';
 R.forEach((r,i)=>{h+=row(r,c=>c[i])});
 h+=row("Total (all cost)",c=>sm(c),"tot");
 h+=row("EC exclude Pemupukan",c=>sm(c)-c[2],"tot");
 h+=row("EC exclude Pemupukan, Penyusutan dan Sewa AMP",c=>sm(c)-c[2]-c[5]-c[6],"tot");
-h+='<tr><td>Produksi (ton)</td>'+ton.map(t=>'<td>'+nf(t)+'</td>').join("")+'<td colspan="3"></td></tr></tbody>';
+const tr=(l,a)=>'<tr><td>'+l+'</td>'+a.map(v=>'<td>'+v+'</td><td></td><td></td>').join("")+'</tr>';
+h+=tr("Ton Actual",ton.map(nf))+tr("Ton Budget",g.tonb.map(nf))+tr("Ach produksi (Actual ÷ Budget)",ton.map((t,j)=>g.tonb[j]>0?(t/g.tonb[j]*100).toLocaleString("id-ID",{minimumFractionDigits:1,maximumFractionDigits:1})+"%":"–"))+tr("Ha TM (akhir Nov, dipakai untuk semua periode)",[nf(g.ha),nf(g.ha),nf(g.ha)])+'</tbody>';
 $("osT").innerHTML=h}
 draw()})();</script>
+
 <script>(function(){
 const D=__SD__,S=__SUMM__,$=id=>document.getElementById(id);
 const BA=["2121","2124","2131"].filter(b=>D.ba&&D.ba[b]&&S[b]),NMX={"2121":"Sekernan","2124":"Brahma Sawit","2131":"Pemayung"};
