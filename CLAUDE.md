@@ -21,3 +21,4 @@ Baca PLAYBOOK.md dulu: sumber data tiap tab, aturan validasi, dan jebakan data (
 
 - Catatan Nov 2026: sd_load.py hanya menjumlah outlook BBC bulan > bulan laporan (sebelumnya Okt ikut menjumlah bulan yang sudah aktual: OL YTD Des di v230 terlalu tinggi ±5,9 rb ton SEK). ec_mon.txt: biaya dari r_sumcost, ton aktual dari r_mon, ton budget dari r_bgtblok (bukan r_mon). Baris CE baru 'New TPH - Transports'. COA 5201011604 (2124) belum dipetakan di coa_map.json.
 - Struktur biaya Act Nov / Est Des / OL YTD (tab Summary): python3 ol_struct.py w11 -> r_olst.json -> token __OLST__ (asumsi Des di docstring ol_struct.py).
+- Growth 1Y 2025 vs 2026 OL (tab Summary): data 2025 bulanan (ton dari INT_PENCAPAIAN_PRODUKSI_PANEN, Ha TM dari INT_HEKTAR_BLOK) di w11/r_g25.json (salinan: g25_data.json di Project), token __G25__; 2026 OL = ton9+q4ol dari r_sd.json. Ha TM SEK naik 1.825 -> 2.744 ha di Jan 2026 (kemungkinan TBM->TM), perlu konfirmasi.

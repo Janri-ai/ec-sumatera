@@ -142,6 +142,11 @@ tr.sub td:first-child{padding-left:20px}
 <div><h3 class="sh" style="margin-top:6px">Rp ribu/Ha TM, exclude Pupuk, Penyusutan dan Sewa AMP</h3><div class="chartbox" id="ocC4"></div></div></div>
 <div class="leg" id="ocL"></div></section>
 
+<section id="smGr"><h2>Growth 1Y: 2025 vs 2026 OL, tonase dan yield</h2>
+<p class="note"><b>2025</b> = aktual Jan–Des 2025. <b>2026 OL</b> = aktual Jan–Nov + estimasi produksi Des (run-rate aktual 1–15 Des). Yield = total ton ÷ Ha TM (hanya Ha TM; PLANTED dan MATURITY_STATUS TM di Hectare Statement). Pembanding Ha TM dapat dipilih: posisi akhir periode (Des 2025, Nov 2026; sama dengan report) atau rata-rata bulanan tahun berjalan. Warna hijau = naik, merah = turun (untuk Ha TM hanya penanda arah). Penurunan yield sering berasal dari Ha TM yang naik lebih cepat daripada tonase (blok TBM baru masuk TM).</p>
+<div class="bar"><span class="lbl">Ha TM</span><div class="seg" id="grB"></div></div>
+<div class="grGrid" id="grC"></div>
+<div class="tw"><table id="grT"></table></div></section>
 <section id="smOs"><h2>Struktur biaya: Act Nov 26, Est Des dan OL YTD 2026</h2>
 <p class="note">Act Nov 26 = biaya bulan November (ESTATE_COST). Est Des = estimasi biaya Desember. OL YTD 2026 = aktual Jan–Nov + Est Des. <b>Asumsi Des:</b> produksi Des = estimasi run-rate aktual 1–15 Des; Panen dan Transport = Rp/Kg Nov × ton Des; Perawatan = 85% biaya Perawatan Nov (Rp/Ha 15% lebih rendah, Ha TM tetap); Pemupukan = aktual + sisa kg sampai 100% rekomendasi setahun × tarif aktual Rp/kg; Infra = 80% × budget Infra Des; Umum (di luar Sewa AMP), Sewa AMP dan Penyusutan = rata-rata bulanan YTD Nov. <b>EC exclude pupuk</b> = total dikurangi Pemupukan. <b>EC exclude pupuk, penyusutan, Sewa AMP</b> = total dikurangi ketiganya. Struktur kolom: Amount (Rp juta), Rp/Ha (Rp ribu per Ha TM) dan Rp/Kg. Rp/Kg = biaya ÷ Ton Actual periode yang sama (Nov, Des, OL setahun); Rp/Ha = biaya ÷ Ha TM akhir November (Ha Des dianggap sama; OL setahun memakai Ha yang sama, sesuai tab Analisa). Ton Budget = target produksi per blok (file perencanaan): bulan Nov, bulan Des, dan setahun.</p>
 <div class="bar"><span class="lbl">Estate</span><div class="seg" id="osSc"></div></div>
@@ -1554,6 +1559,21 @@ $("sdPc").oninput=e=>{const v=parseFloat(e.target.value);if(isFinite(v)&&v>=50&&
 $("sdP").oninput=e=>{const v=parseFloat(e.target.value);if(isFinite(v)&&v>=0&&v<=130){st.p3=v;render()}};
 render();
 })();</script>
+<style>.grGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-block:12px}.grCard{border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0;background:var(--surf)}.grCard h3{margin:0 0 8px;font-size:14px}.grM{padding-block:8px;border-top:1px solid var(--line)}.grM:first-of-type{border-top:0}.grH{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;color:var(--mut)}.grP{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}.grR{display:grid;grid-template-columns:34px 1fr auto;gap:6px;align-items:center;font-size:11px;margin-top:3px;font-variant-numeric:tabular-nums}.grBar{height:9px;border-radius:3px;min-width:2px}.grIn{font-size:12px;color:var(--ink2);margin-top:8px;line-height:1.4}</style>
+<script>(function(){const X=__G25__,D=__SD__;if(!X.es||!X.es["2121"]||!D.ba)return;const $=id=>document.getElementById(id);
+const NM={ALL:"Region Sumatera","2121":"Sekernan","2124":"Brahma Sawit","2131":"Pemayung"},f0=v=>Math.round(v).toLocaleString("id-ID"),f1=v=>v.toLocaleString("id-ID",{minimumFractionDigits:1,maximumFractionDigits:1}),f2=v=>v.toLocaleString("id-ID",{minimumFractionDigits:2,maximumFractionDigits:2}),sg=v=>(v>0?"+":v<0?"−":"")+f1(Math.abs(v))+"%";
+const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;let mode="end";
+function calc(k){const ks=k==="ALL"?Object.keys(X.es).filter(b=>D.ba[b]):[k];let t25=0,t26=0,h25=0,h26=0;ks.forEach(b=>{const e=X.es[b];t25+=e.t25.reduce((x,y)=>x+y,0);t26+=D.ba[b].ton9+D.ba[b].q4ol;h25+=mode==="end"?e.h25[11]:avg(e.h25);h26+=mode==="end"?e.h26[e.h26.length-1]:avg(e.h26)});return{t25,t26,h25,h26,y25:t25/h25,y26:t26/h26}}
+function bars(l,a,b,fm,col){const m=Math.max(a,b)||1;return'<div class="grR"><span>2025</span><span><div class="grBar" style="width:'+(a/m*100)+'%;background:var(--mut);opacity:.55"></div></span><span>'+fm(a)+'</span></div><div class="grR"><span>2026</span><span><div class="grBar" style="width:'+(b/m*100)+'%;background:'+col+'"></div></span><span>'+fm(b)+'</span></div>'}
+function draw(){$("grB").innerHTML=[["end","Akhir periode"],["avg","Rata-rata tahun"]].map(([v,l])=>'<button aria-pressed="'+(v===mode)+'" data-v="'+v+'">'+l+'</button>').join("");$("grB").querySelectorAll("button").forEach(b=>b.onclick=()=>{mode=b.dataset.v;draw()});
+let h="",tb='<thead><tr><th style="text-align:left">Estate</th><th>Ton 2025</th><th>Ton 2026 OL</th><th>Growth</th><th>Ha TM 2025</th><th>Ha TM 2026</th><th>Growth</th><th>Yield 2025 (t/Ha)</th><th>Yield 2026 OL</th><th>Growth</th></tr></thead><tbody>';
+Object.keys(NM).filter(k=>k==="ALL"||(X.es[k]&&D.ba[k])).forEach(k=>{const c=calc(k),gt=(c.t26/c.t25-1)*100,gh=(c.h26/c.h25-1)*100,gy=(c.y26/c.y25-1)*100,cc=v=>v>=0?"var(--good)":"var(--bad)";
+const m=(l,g,ch,body)=>'<div class="grM"><div class="grH"><span>'+l+'</span><span class="grP" style="color:'+ch+'">'+sg(g)+'</span></div>'+body+'</div>';
+const ins=gy<0&&gh>gt?"Yield turun karena Ha TM naik "+sg(gh)+", lebih cepat dari tonase "+sg(gt)+".":gy>=0&&gt>=0?"Tonase dan yield sama-sama naik.":gt<0?"Tonase turun "+sg(gt)+".":"Yield "+sg(gy)+" dengan tonase "+sg(gt)+".";
+h+='<div class="grCard"><h3>'+NM[k]+'</h3>'+m("Tonase (ton)",gt,cc(gt),bars("t",c.t25,c.t26,f0,"var(--s1)"))+m("Ha TM",gh,"var(--ink2)",bars("h",c.h25,c.h26,f0,"var(--s3)"))+m("Yield (ton/Ha TM)",gy,cc(gy),bars("y",c.y25,c.y26,f2,"var(--s2)"))+'<div class="grIn">'+ins+'</div></div>';
+tb+='<tr'+(k==="ALL"?' class="tot"':"")+'><td>'+NM[k]+'</td><td>'+f0(c.t25)+'</td><td>'+f0(c.t26)+'</td><td>'+sg(gt)+'</td><td>'+f1(c.h25)+'</td><td>'+f1(c.h26)+'</td><td>'+sg(gh)+'</td><td>'+f2(c.y25)+'</td><td>'+f2(c.y26)+'</td><td>'+sg(gy)+'</td></tr>'});
+$("grC").innerHTML=h;$("grT").innerHTML=tb+"</tbody>"}
+draw()})();</script>
 <script>(function(){const X=__OLST__;if(!X.m)return;const $=id=>document.getElementById(id),nf=v=>v==null||!isFinite(v)?"–":Math.round(v).toLocaleString("id-ID");
 const NM={ALL:"Region Sumatera","2121":"Sekernan","2124":"Brahma Sawit","2131":"Pemayung"};let sel="ALL";
 function get(k){const ks=k==="ALL"?Object.keys(X.es):[k],z=f=>ks.reduce((s,b)=>s.map((x,i)=>x+f(X.es[b])[i]),f(X.es[ks[0]]).map(()=>0));return{ton:z(v=>v.ton),tonb:z(v=>v.tonb),ha:ks.reduce((s,b)=>s+X.es[b].ha,0),nov:z(v=>v.nov),dec:z(v=>v.dec),ol:z(v=>v.ol)}}
