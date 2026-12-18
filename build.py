@@ -427,6 +427,7 @@ PPJ = [[k[0], k[1], k[2]] + [round(x, 2) for x in v] for k, v in sorted(PPD.item
 AKPJ = json.load(open(os.path.join(wd, 'r_akp.json'))) if os.path.exists(os.path.join(wd, 'r_akp.json')) else {}
 RWJ = {'m': n, 'd': json.load(open(os.path.join(wd, 'r_rawat.json'))) if os.path.exists(os.path.join(wd, 'r_rawat.json')) else {}, 'o': json.load(open(os.path.join(wd, 'r_rawout.json'))) if os.path.exists(os.path.join(wd, 'r_rawout.json')) else {}, 'n': json.load(open(os.path.join(wd, 'r_rawnorm.json'))) if os.path.exists(os.path.join(wd, 'r_rawnorm.json')) else {}}
 RCJ = json.load(open(os.path.join(wd, 'r_rawcause.json'))) if os.path.exists(os.path.join(wd, 'r_rawcause.json')) else []
+tpl = tpl.replace('__KPI__', open(os.path.join(wd, 'r_kpi.json'), encoding='utf-8').read() if os.path.exists(os.path.join(wd, 'r_kpi.json')) else '{"tabs":{}}')
 tpl = tpl.replace('__G25__', open(os.path.join(wd, 'r_g25.json'), encoding='utf-8').read() if os.path.exists(os.path.join(wd, 'r_g25.json')) else '{"es":{}}')
 tpl = tpl.replace('__OLST__', open(os.path.join(wd, 'r_olst.json'), encoding='utf-8').read() if os.path.exists(os.path.join(wd, 'r_olst.json')) else '{"m":0}')
 tpl = tpl.replace('__OM__', open(os.path.join(wd, 'r_ohmon.json'), encoding='utf-8').read() if os.path.exists(os.path.join(wd, 'r_ohmon.json')) else '{"n":0,"es":{}}')
