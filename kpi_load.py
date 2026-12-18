@@ -7,6 +7,7 @@ import json, os, sys, collections
 wd = sys.argv[1]; L = lambda f: json.load(open(os.path.join(wd, f)))
 M = [3, 6, 9, 11]; n = 11
 sd, amp, ampb, olst, hstm, cx, g25, dano = L('r_sd.json'), L('r_amp.json'), L('r_ampb.json'), L('r_olst.json'), L('r_hstm.json'), L('r_capex.json'), L('r_g25.json'), L('r_dano.json')
+KK = json.load(open(os.path.join(wd, 'kk_outlook.json')))   # dari kk_extract.py (Kertas Kerja Outlook Sumatera Nov 2026)
 sb = collections.defaultdict(dict)
 for ba, k, y, d in json.load(open(os.path.join(wd, 'sd_bud.json'))): sb[ba][int(k)] = (float(y), float(d))
 ec = collections.defaultdict(list)
@@ -71,7 +72,7 @@ OER = {m: FILE['cpo'][6 + i] * HAE['REG'][m] / FILE['ffb'][6 + i] for i, m in en
 OER_TGT = 0.245        # target OER Inti (artifact Laporan BBB Mill, TGI)
 def inti_rows(key):
     c, f = CUM[key], FYD[key]; rows = []
-    def ecrow(label, idx, w):
+    def ecrow(label, idx, w, key=key):
         act = []
         for m in M:
             a = c[m]; t = tot_set(a['a'], a['amp'])[idx]; act.append(rpkg(t, a['ton']))
@@ -80,7 +81,7 @@ def inti_rows(key):
             a = c[m]; t = tot_set(a['b'], a['ampb'])[idx]; tg.append(rpkg(t, a['tonb']))
         # target FY
         ft = tot_set(f['b'], f['ampb'])[idx]; tfy = rpkg(ft, f['tonb'])
-        o = f['ol']; olt = [sum(o), sum(o) - o[5] - o[6], sum(o) - o[5] - o[6] - o[2]][idx]; ol = rpkg(olt, f['olton'])
+        ol = KK[key]['ec'][idx]    # OL dari Kertas Kerja (Region = target 1.704 hasil potongan biaya Des; lihat catatan di tab)
         return {'k': label, 'u': 'Rp/Kg', 'd': 1 if False else 0, 'v': [None, tfy, tg[0], tg[1], tg[2], tg[3], tfy, act[0], act[1], act[2], act[3], ol], 'dir': 'lo', 'sc': 'T' if w else None, 'w': w}
     rows.append(ecrow('Estate Cost - Palm Oil', 0, 0.13))
     rows.append(ecrow('Estate Cost (Without Depreciation & Rent AMP) - Palm Oil', 1, 0))
@@ -105,27 +106,42 @@ def ffb_cpo(key):
     g = g25['es']; t25 = None
     if key in BAS: t25 = sum(g[key]['t25'])
     else: t25 = sum(sum(g[b]['t25']) for b in BAS)
-    ffb = {'k': 'FFB Production (Inti)', 'u': 'Ton', 'v': [t25, f['tonb'], c[3]['tonb'], c[6]['tonb'], c[9]['tonb'], c[11]['tonb'], f['tonb'], c[3]['ton'], c[6]['ton'], c[9]['ton'], c[11]['ton'], f['olton']], 'dir': 'hi', 'sc': None, 'w': 0, 'nf': 0}
+    olt_ = KK[key]['ffb']
+    ffb = {'k': 'FFB Production (Inti)', 'u': 'Ton', 'v': [t25, f['tonb'], c[3]['tonb'], c[6]['tonb'], c[9]['tonb'], c[11]['tonb'], f['tonb'], c[3]['ton'], c[6]['ton'], c[9]['ton'], c[11]['ton'], olt_], 'dir': 'hi', 'sc': None, 'w': 0, 'nf': 0}
     yl = lambda ton, m: ton * OER[m] / HAE[key][m]
     ytg = lambda tonb: tonb * OER_TGT / HAB[key]
-    cpo = {'k': 'CPO Yield Inti', 'u': 'Ton/Ha', 'v': [FILE['cpo'][0] if key == 'REG' else None, ytg(f['tonb']), ytg(c[3]['tonb']), ytg(c[6]['tonb']), ytg(c[9]['tonb']), ytg(c[11]['tonb']), ytg(f['tonb']), yl(c[3]['ton'], 3), yl(c[6]['ton'], 6), yl(c[9]['ton'], 9), yl(c[11]['ton'], 11), yl(f['olton'], 11)], 'dir': 'hi', 'sc': 'U', 'w': 0.10, 'nf': 2}
+    cpo = {'k': 'CPO Yield Inti', 'u': 'Ton/Ha', 'v': [FILE['cpo'][0] if key == 'REG' else None, ytg(f['tonb']), ytg(c[3]['tonb']), ytg(c[6]['tonb']), ytg(c[9]['tonb']), ytg(c[11]['tonb']), ytg(f['tonb']), yl(c[3]['ton'], 3), yl(c[6]['ton'], 6), yl(c[9]['ton'], 9), yl(c[11]['ton'], 11), yl(olt_, 11)], 'dir': 'hi', 'sc': 'U', 'w': 0.10, 'nf': 2}
     return [ffb, cpo]
+MM = KK['mill']['m']
+def mcum(m, kind):
+    tb = sum(x[0] for x in MM[:m]); cp = sum(x[1] for x in MM[:m]); cs = sum(x[3] for x in MM[:m]); dp = sum(x[4] for x in MM[:m])
+    return {'tbs': tb, 'cpo': cp, 'c': cs / tb * 1000 / 1000 * 1000 / 1000 if False else cs / tb / 1000, 'c2': (cs - dp) / tb / 1000, 'oer': cp / tb * 100, 'toer': sum(x[0] * x[2] for x in MM[:m]) / tb * 100}
+MC = {m: mcum(m, 0) for m in M}
+def mill_rows(src):
+    ol = KK['mill']['ol']; tg = KK['mill']['tgt']; fl = FILE
+    r1 = {'k': 'Mill Cost - Oil Palm', 'u': 'Rp/Kg TBS olah', 'v': [fl['mill'][0], tg['cost'], fl['mill'][2], fl['mill'][3], fl['mill'][4], tg['cost'], tg['cost'], MC[3]['c'], MC[6]['c'], MC[9]['c'], MC[11]['c'], ol['cost']], 'dir': 'lo', 'sc': 'U', 'w': 0.05, 'nf': 1, 'src': src}
+    r2 = {'k': 'Mill Cost (Without Depreciation & Rent AMP) - Oil Palm', 'u': 'Rp/Kg TBS olah', 'v': [fl['mill2'][0], tg['cost2'], fl['mill2'][2], fl['mill2'][3], fl['mill2'][4], tg['cost2'], tg['cost2'], MC[3]['c2'], MC[6]['c2'], MC[9]['c2'], MC[11]['c2'], ol['cost2']], 'dir': 'lo', 'sc': None, 'w': 0, 'nf': 1, 'src': src}
+    return [r1, r2]
 def frow(k, u, key, dirn, sc, w, nf=0, nov_tgt=False):
     v = FILE[key]; return {'k': k, 'u': u, 'v': [v[0], v[1], v[2], v[3], v[4], None, v[5], v[6], v[7], v[8], v[9], v[10]], 'dir': dirn, 'sc': sc, 'w': w, 'nf': nf, 'src': 'file'}
-OUT = {'asof': 'YTD Nov 2026', 'tabs': {}, 'oer': {str(m): round(OER[m], 5) for m in M}, 'hae': {k: {str(m): round(v, 1) for m, v in d.items()} for k, d in HAE.items()}, 'hab': HAB}
+OUT = {'unplug': KK['unplug'], 'cut': KK['cut'], 'asof': 'YTD Nov 2026', 'tabs': {}, 'oer': {str(m): round(OER[m], 5) for m in M}, 'hae': {k: {str(m): round(v, 1) for m, v in d.items()} for k, d in HAE.items()}, 'hab': HAB}
 for key in ['REG'] + BAS:
     rows = inti_rows(key)
     for r in rows: r['nf'] = 0
     rows += ffb_cpo(key) + [capex_row(key)]
     if key == 'REG':
         rows.insert(3, dict(frow('Estate Cost - Plasma (BA 2132 + 2133)', 'Rp/Kg', 'pl', 'lo', 'T', 0.02), nf=0))
-        rows += [frow('CPO Yield Plasma', 'Ton/Ha', 'cpop', 'hi', 'U', 0.04, 2), frow('FFB Production (Plasma)', 'Ton', 'ffbp', 'hi', None, 0, 0),
-                 frow('Mill Cost - Oil Palm', 'Rp/Kg FFB processed', 'mill', 'lo', 'U', 0.05, 1), frow('Mill Cost (Without Depreciation & Rent AMP) - Oil Palm', 'Rp/Kg FFB processed', 'mill2', 'lo', None, 0, 1)]
+        yp = frow('CPO Yield Plasma', 'Ton/Ha', 'cpop', 'hi', 'U', 0.04, 2); yp['v'][10] = KK['yield']['pl_nov']; yp['v'][11] = KK['yield']['pl_ol']; yp['src'] = 'file; Nov & OL: Kertas Kerja'
+        fp = frow('FFB Production (Plasma)', 'Ton', 'ffbp', 'hi', None, 0, 0)
+        pl = [r for r in rows if r['k'].startswith('Estate Cost - Plasma')][0]; pl['v'][11] = KK['dano']['ec_ol']; pl['src'] = 'file; OL: Kertas Kerja'
+        rows += [yp, fp] + mill_rows('Kertas Kerja')
     OUT['tabs'][key] = rows
 # ---- MILL
-OUT['tabs']['MILL'] = [frow('Mill Cost - Oil Palm', 'Rp/Kg FFB processed', 'mill', 'lo', 'U', 0.05, 1), frow('Mill Cost (Without Depreciation & Rent AMP) - Oil Palm', 'Rp/Kg FFB processed', 'mill2', 'lo', None, 0, 1),
-    {'k': 'TBS olah (BBB Mill)', 'u': 'Ton', 'v': [None, None, None, None, None, 309401, None, None, None, None, 318310, None], 'dir': 'hi', 'sc': None, 'w': 0, 'nf': 0, 'src': 'artifact'},
-    {'k': 'OER gabungan pabrik', 'u': '%', 'v': [None, None, None, None, None, 22.03, None, None, None, None, 22.76, None], 'dir': 'hi', 'sc': None, 'w': 0, 'nf': 2, 'src': 'artifact'}]
+ol_ = KK['mill']['ol']
+OUT['tabs']['MILL'] = mill_rows('Kertas Kerja') + [
+    {'k': 'TBS olah (BBB Mill)', 'u': 'Ton', 'v': [None, None, None, None, None, 309401, None, MC[3]['tbs'], MC[6]['tbs'], MC[9]['tbs'], MC[11]['tbs'], ol_['tbs']], 'dir': 'hi', 'sc': None, 'w': 0, 'nf': 0, 'src': 'Kertas Kerja'},
+    {'k': 'CPO produksi (BBB Mill)', 'u': 'Ton', 'v': [None, None, None, None, None, 68145.8, None, MC[3]['cpo'], MC[6]['cpo'], MC[9]['cpo'], MC[11]['cpo'], ol_['cpo']], 'dir': 'hi', 'sc': None, 'w': 0, 'nf': 0, 'src': 'Kertas Kerja'},
+    {'k': 'OER (CPO / TBS olah)', 'u': '%', 'v': [None, KK['mill']['tgt']['oer1y'] * 100, MC[3]['toer'], MC[6]['toer'], MC[9]['toer'], MC[11]['toer'], KK['mill']['tgt']['oer1y'] * 100, MC[3]['oer'], MC[6]['oer'], MC[9]['oer'], MC[11]['oer'], ol_['oer'] * 100], 'dir': 'hi', 'sc': None, 'w': 0, 'nf': 2, 'src': 'Kertas Kerja'}]
 # ---- DANO BANGKO (BA 2133)
 da = dano; cumd = lambda arr, m: sum(arr[:m])
 cost = [sum(r) / 1000 for r in da['a']]          # juta per bulan
@@ -134,9 +150,9 @@ def d_tg(m): return rpkg(cumd(da['btot'], m) / 1000, cumd(da['tonb'], m))
 OER_PL = 23.59 / 100
 dy = lambda m: cumd(da['ton'], m) * OER_PL / da['ha'][m - 1]
 OUT['tabs']['DANO'] = [
- {'k': 'Estate Cost - Plasma (BA 2133)', 'u': 'Rp/Kg', 'v': [None, None, d_tg(3), d_tg(6), d_tg(9), d_tg(11), None, d_rp(3), d_rp(6), d_rp(9), d_rp(11), None], 'dir': 'lo', 'sc': None, 'w': 0, 'nf': 0},
- {'k': 'FFB Production (Plasma, BA 2133)', 'u': 'Ton', 'v': [None, None, cumd(da['tonb'], 3), cumd(da['tonb'], 6), cumd(da['tonb'], 9), cumd(da['tonb'], 11), None, cumd(da['ton'], 3), cumd(da['ton'], 6), cumd(da['ton'], 9), cumd(da['ton'], 11), None], 'dir': 'hi', 'sc': None, 'w': 0, 'nf': 0},
- {'k': 'CPO Yield Plasma (FFB x OER plasma YTD Nov 23,59% / Ha TM)', 'u': 'Ton/Ha', 'v': [None, None, None, None, None, None, None, None, None, None, dy(11), None], 'dir': 'hi', 'sc': None, 'w': 0, 'nf': 2}]
+ {'k': 'Estate Cost - Plasma (BA 2133)', 'u': 'Rp/Kg', 'v': [None, None, d_tg(3), d_tg(6), d_tg(9), d_tg(11), None, d_rp(3), d_rp(6), d_rp(9), d_rp(11), KK['dano']['ec_ol']], 'dir': 'lo', 'sc': None, 'w': 0, 'nf': 0},
+ {'k': 'FFB Production (Plasma, BA 2133)', 'u': 'Ton', 'v': [None, None, cumd(da['tonb'], 3), cumd(da['tonb'], 6), cumd(da['tonb'], 9), cumd(da['tonb'], 11), None, cumd(da['ton'], 3), cumd(da['ton'], 6), cumd(da['ton'], 9), cumd(da['ton'], 11), KK['dano']['ffb']], 'dir': 'hi', 'sc': None, 'w': 0, 'nf': 0},
+ {'k': 'CPO Yield Plasma', 'u': 'Ton/Ha', 'v': [None, None, None, None, None, None, None, None, None, None, KK['yield']['pl_nov'], KK['yield']['pl_ol']], 'dir': 'hi', 'sc': None, 'w': 0, 'nf': 2, 'src': 'Kertas Kerja (TBS Dano x OER plasma / Ha TM)'}]
 json.dump(OUT, open(os.path.join(wd, 'r_kpi.json'), 'w'), separators=(',', ':'))
 # ---- tie-out ke file (Region)
 R = {r['k']: r['v'] for r in OUT['tabs']['REG']}
