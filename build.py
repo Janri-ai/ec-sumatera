@@ -197,12 +197,13 @@ cr_f, an_f = os.path.join(wd, 'r_corr.json'), os.path.join(wd, 'r_anchor.json')
 if os.path.exists(cr_f) and os.path.exists(an_f):
     cr = json.load(open(cr_f))
     hstm_raw = {(x[0], x[1], int(x[2])): float(x[3]) for x in json.load(open(hstm_f))}   # Ha TM per afd asli (PMY afd A dan C terpisah)
-    tmf = json.load(open(os.path.join(wd, 'r_corrtm.json')))   # ton blok TM per bulan (yield TM = ton TM / Ha TM)
+    tmf = json.load(open(os.path.join(wd, 'r_corrtm.json')))
+    fpf = json.load(open(os.path.join(wd, 'r_corrfp.json'))) if os.path.exists(os.path.join(wd, 'r_corrfp.json')) else {}   # biaya pupuk per afd per bulan (mode EC tanpa pupuk)   # ton blok TM per bulan (yield TM = ton TM / Ha TM)
     CORR = {'anc': json.load(open(an_f)), 'bas': {}}
     for k, v in cr.items():
         b, a_ = k[:4], k[4:]
         assert len(v['c5']) >= n and len(v['ton']) >= n, f'corr {k}: months'
-        CORR['bas'].setdefault(b, {})[a_] = {'c5': v['c5'][:n], 'ton': v['ton'][:n], 'tm': (tmf.get(k) or [0.0] * n)[:n], 'ha': [round(hstm_raw.get((b, a_, m), 0.0), 2) for m in range(1, n + 1)]}
+        CORR['bas'].setdefault(b, {})[a_] = {'c5': v['c5'][:n], 'ton': v['ton'][:n], 'tm': (tmf.get(k) or [0.0] * n)[:n], 'fp': (fpf.get(k) or [0.0] * n)[:n], 'ha': [round(hstm_raw.get((b, a_, m), 0.0), 2) for m in range(1, n + 1)]}
     for b in BAS:
         if b in SUMM and b in CORR['bas']:
             tc = sum(sum(x['ton']) for x in CORR['bas'][b].values()); ts = sum(SUMM[b]['ton'])
